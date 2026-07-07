@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { prisma } from "../lib/prisma";
 import { Category, Status } from "@prisma/client";
 import { authenticate } from "../middleware/auth";
+import { sendToZoho } from "../middleware/zoho";
 
 // ==================================
 // HELPERS
@@ -60,19 +61,30 @@ export async function ticketRoutes(app: FastifyInstance) {
         customerNote?: string;
       };
 
-      return prisma.ticket.create({
-        data: {
-          category: Category.COMPLAINT,
-          customerName: body.customerName,
-          phone: body.phone,
-          description: body.description,
-          complaintStatus: body.complaintStatus ?? null,
-          complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
-          botPhone: body.botPhone,
-          aljoufNote: body.aljoufNote,
-          customerNote: body.customerNote,
-        },
-      });
+const ticket = await prisma.ticket.create({
+  data: {
+    category: Category.COMPLAINT,
+    customerName: body.customerName,
+    phone: body.phone,
+    description: body.description,
+    complaintStatus: body.complaintStatus ?? null,
+    complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
+    botPhone: body.botPhone,
+    aljoufNote: body.aljoufNote,
+    customerNote: body.customerNote,
+  },
+});
+
+try {
+  await sendToZoho(Category.COMPLAINT, {
+    ticketId: ticket.id,
+    ...body,
+  });
+} catch (error) {
+  request.log.error(error);
+}
+
+return ticket;
     }
   );
 
@@ -92,20 +104,31 @@ export async function ticketRoutes(app: FastifyInstance) {
         complaintSubmittedAt?: string;
       };
 
-      return prisma.ticket.create({
-        data: {
-          category: Category.ORDER_MODIFICATION,
-          orderNumber: body.orderNumber,
-          operation: body.operation,
-          productType: body.productType,
-          quantity: parseQuantity(body.quantity),
-          botPhone: body.botPhone,
-          imageUrl: body.imageUrl,
-          aljoufNote: body.aljoufNote,
-          customerNote: body.customerNote,
-          complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
-        },
-      });
+const ticket = await prisma.ticket.create({
+  data: {
+    category: Category.ORDER_MODIFICATION,
+    orderNumber: body.orderNumber,
+    operation: body.operation,
+    productType: body.productType,
+    quantity: parseQuantity(body.quantity),
+    botPhone: body.botPhone,
+    imageUrl: body.imageUrl,
+    aljoufNote: body.aljoufNote,
+    customerNote: body.customerNote,
+    complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
+  },
+});
+
+try {
+  await sendToZoho(Category.ORDER_MODIFICATION, {
+    ticketId: ticket.id,
+    ...body,
+  });
+} catch (error) {
+  request.log.error(error);
+}
+
+return ticket;
     }
   );
 
@@ -125,20 +148,31 @@ export async function ticketRoutes(app: FastifyInstance) {
         customerNote?: string;
       };
 
-      return prisma.ticket.create({
-        data: {
-          category: Category.ORDER_CANCELLATION,
-          orderNumber: body.orderNumber,
-          operation: body.operation,
-          productType: body.productType,
-          quantity: parseQuantity(body.quantity),
-          botPhone: body.botPhone,
-          complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
-          imageUrl: body.imageUrl,
-          aljoufNote: body.aljoufNote,
-          customerNote: body.customerNote,
-        },
-      });
+const ticket = await prisma.ticket.create({
+  data: {
+    category: Category.ORDER_CANCELLATION,
+    orderNumber: body.orderNumber,
+    operation: body.operation,
+    productType: body.productType,
+    quantity: parseQuantity(body.quantity),
+    botPhone: body.botPhone,
+    complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
+    imageUrl: body.imageUrl,
+    aljoufNote: body.aljoufNote,
+    customerNote: body.customerNote,
+  },
+});
+
+try {
+  await sendToZoho(Category.ORDER_CANCELLATION, {
+    ticketId: ticket.id,
+    ...body,
+  });
+} catch (error) {
+  request.log.error(error);
+}
+
+return ticket;
     }
   );
 
@@ -159,21 +193,32 @@ export async function ticketRoutes(app: FastifyInstance) {
         complaintSubmittedAt?: string;
       };
 
-      return prisma.ticket.create({
-        data: {
-          category: Category.RETURN_REPLACEMENT,
-          orderNumber: body.orderNumber,
-          shipmentNumber: body.shipmentNumber,
-          phone: body.phone,
-          subCategory: body.subCategory,
-          reason: body.reason,
-          imageUrl: body.imageUrl,
-          botPhone: body.botPhone,
-          aljoufNote: body.aljoufNote,
-          customerNote: body.customerNote,
-          complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
-        },
-      });
+const ticket = await prisma.ticket.create({
+  data: {
+    category: Category.RETURN_REPLACEMENT,
+    orderNumber: body.orderNumber,
+    shipmentNumber: body.shipmentNumber,
+    phone: body.phone,
+    subCategory: body.subCategory,
+    reason: body.reason,
+    imageUrl: body.imageUrl,
+    botPhone: body.botPhone,
+    aljoufNote: body.aljoufNote,
+    customerNote: body.customerNote,
+    complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
+  },
+});
+
+try {
+  await sendToZoho(Category.RETURN_REPLACEMENT, {
+    ticketId: ticket.id,
+    ...body,
+  });
+} catch (error) {
+  request.log.error(error);
+}
+
+return ticket;
     }
   );
 
@@ -196,23 +241,34 @@ export async function ticketRoutes(app: FastifyInstance) {
         quantity?: string;
       };
 
-      return prisma.ticket.create({
-        data: {
-          category: Category.ORDER_DELAY_ERROR,
-          orderNumber: body.orderNumber,
-          phone: body.phone,
-          title: body.title,
-          subCategory: body.subCategory,
-          description: body.description,
-          location: body.location,
-          imageUrl: body.imageUrl,
-          botPhone: body.botPhone,
-          aljoufNote: body.aljoufNote,
-          customerNote: body.customerNote,
-          quantity: body.quantity ? parseQuantity(body.quantity) : null,
-          complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
-        },
-      });
+const ticket = await prisma.ticket.create({
+  data: {
+    category: Category.ORDER_DELAY_ERROR,
+    orderNumber: body.orderNumber,
+    phone: body.phone,
+    title: body.title,
+    subCategory: body.subCategory,
+    description: body.description,
+    location: body.location,
+    imageUrl: body.imageUrl,
+    botPhone: body.botPhone,
+    aljoufNote: body.aljoufNote,
+    customerNote: body.customerNote,
+    quantity: body.quantity ? parseQuantity(body.quantity) : null,
+    complaintSubmittedAt: parseDate(body.complaintSubmittedAt),
+  },
+});
+
+try {
+  await sendToZoho(Category.ORDER_DELAY_ERROR, {
+    ticketId: ticket.id,
+    ...body,
+  });
+} catch (error) {
+  request.log.error(error);
+}
+
+return ticket;
     }
   );
 
@@ -243,130 +299,82 @@ export async function ticketRoutes(app: FastifyInstance) {
   // TICKETS
   // ==================================
 
-app.get(
-  "/tickets",
-  { preHandler: [authenticate] },
-  async (request) => {
-    const query = request.query as {
-      category?: string;
-      status?: string;
-      search?: string;
-      page?: string;
-      limit?: string;
-    };
+  app.get(
+    "/tickets",
+    { preHandler: [authenticate] },
+    async (request) => {
+      const query = request.query as {
+        category?: string;
+        status?: string;
+        search?: string;
+        page?: string;
+        limit?: string;
+      };
 
-    const page = Number(query.page ?? 1);
-    const limit = Number(query.limit ?? 50);
-    const search = query.search?.trim();
+      const page = Number(query.page ?? 1);
+      const limit = Number(query.limit ?? 50);
+      const search = query.search?.trim();
 
-    const where: any = {};
+      const where: any = {};
 
-    if (query.category) {
-      where.category =
-        query.category as Category;
-    }
+      if (query.category) {
+        where.category = query.category as Category;
+      }
 
-    if (query.status) {
-      where.status =
-        query.status as Status;
-    }
+      if (query.status) {
+        where.status = query.status as Status;
+      }
 
-    if (search) {
-      where.OR = [
-        {
-          customerName: {
-            contains: search,
-          },
-        },
-        {
-          orderNumber: {
-            contains: search,
-          },
-        },
-        {
-          phone: {
-            contains: search,
-          },
-        },
-        {
-          botPhone: {
-            contains: search,
-          },
-        },
-        {
-          shipmentNumber: {
-            contains: search,
-          },
-        },
-        {
-          description: {
-            contains: search,
-          },
-        },
-        {
-          customerNote: {
-            contains: search,
-          },
-        },
-        {
-          aljoufNote: {
-            contains: search,
-          },
-        },
-      ];
-    }
+      if (search) {
+        where.OR = [
+          { customerName: { contains: search } },
+          { orderNumber: { contains: search } },
+          { phone: { contains: search } },
+          { botPhone: { contains: search } },
+          { shipmentNumber: { contains: search } },
+          { description: { contains: search } },
+          { customerNote: { contains: search } },
+          { aljoufNote: { contains: search } },
+        ];
+      }
 
-    console.log(
-      "WHERE:",
-      JSON.stringify(where, null, 2)
-    );
-
-    const [tickets, total] =
-      await Promise.all([
+      const [tickets, total] = await Promise.all([
         prisma.ticket.findMany({
           where,
-          orderBy: {
-            createdAt: "desc",
-          },
+          orderBy: { createdAt: "desc" },
           skip: (page - 1) * limit,
           take: limit,
         }),
-
-        prisma.ticket.count({
-          where,
-        }),
+        prisma.ticket.count({ where }),
       ]);
 
-    return {
-      tickets,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(
-        total / limit
-      ),
-    };
-  }
-);
+      return {
+        tickets,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      };
+    }
+  );
 
+  app.post(
+    "/tickets",
+    { preHandler: [authenticate] },
+    async (request) => {
+      const { data } = request.body as any;
 
-app.post(
-  "/tickets",
-  { preHandler: [authenticate] },
-  async (request) => {
-    const { data } = request.body as any;
-
-    return prisma.ticket.create({
-      data: {
-        customerName: data.customerName,
-        phone: data.phone,
-        orderNumber: data.orderNumber,
-        category: data.category,
-        customerNote: data.notes,
-      },
-    });
-  }
-);
+      return prisma.ticket.create({
+        data: {
+          customerName: data.customerName,
+          phone: data.phone,
+          orderNumber: data.orderNumber,
+          category: data.category,
+          customerNote: data.notes,
+        },
+      });
+    }
+  );
 
   app.get(
     "/tickets/:id",
@@ -450,10 +458,9 @@ app.post(
     async (request) => {
       const { id } = request.params as { id: string };
 
-await prisma.ticket.delete({
-  where: { id: parseInt(id) },
-});
-
+      await prisma.ticket.delete({
+        where: { id: parseInt(id) },
+      });
 
       return { success: true };
     }
