@@ -93,6 +93,7 @@ return ticket;
     { preHandler: [verifyApiKey] },
     async (request) => {
       const body = request.body as {
+        description?: string;
         orderNumber?: string;
         operation?: string;
         productType?: string;
@@ -107,6 +108,7 @@ return ticket;
 const ticket = await prisma.ticket.create({
   data: {
     category: Category.ORDER_MODIFICATION,
+    description: body.description,
     orderNumber: body.orderNumber,
     operation: body.operation,
     productType: body.productType,
@@ -137,6 +139,7 @@ return ticket;
     { preHandler: [verifyApiKey] },
     async (request) => {
       const body = request.body as {
+        description?: string;
         orderNumber?: string;
         operation?: string;
         productType?: string;
@@ -151,6 +154,7 @@ return ticket;
 const ticket = await prisma.ticket.create({
   data: {
     category: Category.ORDER_CANCELLATION,
+    description: body.description,
     orderNumber: body.orderNumber,
     operation: body.operation,
     productType: body.productType,
@@ -181,6 +185,7 @@ return ticket;
     { preHandler: [verifyApiKey] },
     async (request) => {
       const body = request.body as {
+        description?: string;
         orderNumber?: string;
         shipmentNumber?: string;
         phone?: string;
@@ -196,6 +201,7 @@ return ticket;
 const ticket = await prisma.ticket.create({
   data: {
     category: Category.RETURN_REPLACEMENT,
+    description: body.description,
     orderNumber: body.orderNumber,
     shipmentNumber: body.shipmentNumber,
     phone: body.phone,
