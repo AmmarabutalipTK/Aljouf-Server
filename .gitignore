@@ -9,3 +9,7 @@ node_modules
 
 # macOS
 .DS_Store
+
+# SQLite database (lives on each machine, never in git)
+dev.db
+dev.db-journal
